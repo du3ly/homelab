@@ -65,7 +65,7 @@ variable "ipv4_address" {
 variable "ipv4_gateway" {
   type        = string
   description = "Default gateway for the container"
-  default     = "192.168.1.1"
+  default     = "192.168.20.1"
 }
 
 variable "dns_servers" {

@@ -4,8 +4,8 @@ This directory contains the Layer 2 (ARP) configuration for MetalLB on the Talos
 
 ## Architecture
 
-- **Subnet:** `192.168.1.0/24`
-- **LoadBalancer Pool:** `192.168.1.240 - 192.168.1.250`
+- **Subnet:** `192.168.20.0/24`
+- **LoadBalancer Pool:** `192.168.20.240 - 192.168.20.250`
 - **Mode:** Layer 2 (ARP advertisement)
 
 ## Talos Specifics

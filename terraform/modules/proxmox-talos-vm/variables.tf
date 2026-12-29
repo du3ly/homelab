@@ -102,5 +102,5 @@ variable "network_bridge" {
 variable "pm_api_url" {
   type        = string
   description = "Proxmox API host"
-  default     = "192.168.1.20"
+  default     = "192.168.20.20"
 }
