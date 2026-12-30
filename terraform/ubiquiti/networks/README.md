@@ -31,4 +31,5 @@ The out-of-the-box **Default** network is intentionally left unmanaged so existi
 
 - **Subnet format:** UniFi expects the gateway IP with the CIDR prefix (e.g., `192.168.20.1/24`), not the network address (`192.168.20.0/24`).
 - **Port:** UniFi OS consoles like the Cloud Gateway Ultra serve the API over HTTPS on port `443` — do not add `:8443` or `/api` to `unifi_api_url`.
+- **Port 3:** The Cloud Gateway Ultra's port 3 is configured as an untagged access port on VLAN 20. Import the existing gateway into state before applying this configuration: `terraform import unifi_device.ucg_ultra 0c:ea:14:87:60:c7`.
 - **Adding networks:** Add new entries under `local.networks` in `main.tf`. Optional `dhcp_server.dns` (`{ enabled = true, servers = ["192.168.1.21"] }`) and `domain_name` fields are already wired up if you later want to point VLANs at Unbound or set `home.arpa`.
