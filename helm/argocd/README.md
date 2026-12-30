@@ -37,9 +37,6 @@ kubectl apply -f helm/argocd/bootstrap/root-app.yaml
 
 ## Post-Installation
 
-See [Cilium migration notes](../cilium/MIGRATION.md) for the staged MetalLB
-cutover procedure and Cilium LoadBalancer configuration.
-
 ### 1. GitHub Actions Runner Secret (Required for ARC)
 
 If using the GitHub Actions Runner Controller (`arc-runner-set`), create the GitHub PAT secret:

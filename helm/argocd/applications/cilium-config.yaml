@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: 'https://github.com/du3ly/homelab.git'
     targetRevision: main
-    path: helm/cilium
+    path: helm/argocd/app-configs/cilium
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: kube-system
