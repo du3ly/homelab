@@ -37,6 +37,9 @@ kubectl apply -f helm/argocd/bootstrap/root-app.yaml
 
 ## Post-Installation
 
+See [Cilium migration notes](../cilium/MIGRATION.md) for the staged MetalLB
+cutover procedure and Cilium LoadBalancer configuration.
+
 ### 1. GitHub Actions Runner Secret (Required for ARC)
 
 If using the GitHub Actions Runner Controller (`arc-runner-set`), create the GitHub PAT secret:
@@ -64,4 +67,5 @@ argocd admin initial-password -n argocd
   ```
 
 > [!NOTE]
-> MetalLB manages the `192.168.20.240-192.168.20.250` IP pool. ArgoCD is configured as `type: LoadBalancer` in `helm/argocd/applications/argocd-self-manage.yaml`.
+> ArgoCD is configured as `type: LoadBalancer` in
+> `helm/argocd/applications/argocd-self-manage.yaml`.
