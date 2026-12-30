@@ -1,4 +1,4 @@
-name: Test K3s Runner
+name: Test Talos Runner
 
 on:
   workflow_dispatch:
@@ -10,14 +10,14 @@ on:
 
 jobs:
   test-k3s-runner:
-    runs-on: k3s-runner
+    runs-on: talos-runner
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Run Diagnostics
         run: |
-          echo "Successfully running on your k3s self-hosted runner!"
+          echo "Successfully running on your Talos self-hosted runner!"
           echo "Hostname: $(hostname)"
           echo "OS/Kernel: $(uname -a)"
           echo "User: $(whoami)"
