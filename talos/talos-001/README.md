@@ -20,7 +20,7 @@ talosctl patch machineconfig --nodes <CONTROL_PLANE_IP> \
 
 | Patch | Purpose |
 |-------|---------|
-| `patches/controlplane.yaml` | Allow workload scheduling on control plane (single-node cluster) |
+| `patches/controlplane.yaml` | Allow workload scheduling on the control plane and disable the built-in CNI and kube-proxy |
 
 ## Fresh Install Reference
 
