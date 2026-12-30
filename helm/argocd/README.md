@@ -28,8 +28,8 @@ helm install argocd argo/argo-cd -n argocd --version 9.5.17 \
 Once the base ArgoCD pods are running, bootstrap the GitOps root application:
 
 ```bash
-# 1. Apply system AppProject
-kubectl apply -f helm/argocd/app-projects/system.yaml
+# 1. Bootstrap the system AppProject (the root application manages it afterward)
+kubectl apply -f helm/argocd/applications/system-project.yaml
 
 # 2. Apply root application (recursively manages applications/)
 kubectl apply -f helm/argocd/bootstrap/root-app.yaml
