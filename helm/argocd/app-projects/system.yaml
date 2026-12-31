@@ -11,6 +11,7 @@ spec:
   sourceRepos:
     - 'https://github.com/du3ly/homelab.git'
     - 'https://argoproj.github.io/argo-helm'
+    - 'https://victoriametrics.github.io/helm-charts'
     - 'oci://ghcr.io/actions/actions-runner-controller-charts'
     - 'oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller'
     - 'oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set'
