@@ -9,7 +9,7 @@ on:
       - '.github/workflows/test-talos-runner.yml'
 
 jobs:
-  test-k3s-runner:
+  test-talos-runner:
     runs-on: talos-runner
     steps:
       - name: Checkout Code
