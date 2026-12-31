@@ -1,15 +1,20 @@
 locals {
   networks = {
     homelab = {
-      name    = "homelab"
-      purpose = "corporate"
-      vlan    = 20
-      subnet  = "192.168.20.1/24" # UniFi expects gateway IP with CIDR prefix
+      name        = "homelab"
+      purpose     = "corporate"
+      vlan        = 20
+      subnet      = "192.168.20.1/24" # UniFi expects gateway IP with CIDR prefix
+      domain_name = "home.arpa"
       dhcp_server = {
         enabled   = true
         start     = "192.168.20.100"
         stop      = "192.168.20.200"
         leasetime = "24h"
+        dns = {
+          enabled = true
+          servers = ["192.168.20.30"]
+        }
       }
     }
   }
@@ -32,7 +37,7 @@ resource "unifi_device" "ucg_ultra" {
 
   # Assign VLAN20 to Port 3
   port_override {
-    index           = 3
+    index                 = 3
     native_networkconf_id = module.networks["homelab"].id
   }
 }
