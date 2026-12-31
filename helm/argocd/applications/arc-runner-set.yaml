@@ -30,7 +30,7 @@ spec:
         maxRunners: 5
 
         containerMode:
-          type: "dind" # Use "kubernetes" if you don't need Docker-in-Docker
+          type: "kubernetes"
 
         template:
           spec:
