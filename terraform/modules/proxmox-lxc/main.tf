@@ -1,8 +1,8 @@
-resource "proxmox_virtual_environment_download_file" "template" {
+data "proxmox_virtual_environment_file" "template" {
   content_type = "vztmpl"
   datastore_id = var.template_datastore
   node_name    = var.node_name
-  url          = var.template_url
+  file_name    = var.template_file_name
 }
 
 resource "proxmox_virtual_environment_container" "lxc" {
@@ -29,7 +29,7 @@ resource "proxmox_virtual_environment_container" "lxc" {
   }
 
   operating_system {
-    template_file_id = proxmox_virtual_environment_download_file.template.id
+    template_file_id = data.proxmox_virtual_environment_file.template.id
     type             = "debian"
   }
 

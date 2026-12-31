@@ -20,10 +20,10 @@ variable "template_datastore" {
   default     = "local"
 }
 
-variable "template_url" {
+variable "template_file_name" {
   type        = string
-  description = "URL to download the container template from"
-  default     = "http://download.proxmox.com/images/system/debian-13-standard_13.1-2_amd64.tar.zst"
+  description = "Filename of the container template in the datastore (must already exist)"
+  default     = "debian-13-standard_13.1-2_amd64.tar.zst"
 }
 
 variable "cpu_cores" {
