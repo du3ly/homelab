@@ -30,7 +30,7 @@ spec:
         maxRunners: 5
 
         containerMode:
-          type: "kubernetes"
+          type: "kubernetes-novolume"
 
         template:
           spec:
