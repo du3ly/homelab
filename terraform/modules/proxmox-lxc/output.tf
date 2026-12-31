@@ -15,5 +15,5 @@ output "node_name" {
 
 output "template_file_id" {
   description = "Template file ID used by the container"
-  value       = proxmox_virtual_environment_download_file.template.id
+  value       = data.proxmox_virtual_environment_file.template.id
 }
