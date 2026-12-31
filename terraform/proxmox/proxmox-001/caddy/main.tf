@@ -1,5 +1,5 @@
 locals {
-  caddy_ip = "192.168.20.30"
+  caddy_ip = "192.168.20.35"
 }
 
 module "instance" {

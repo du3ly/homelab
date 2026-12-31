@@ -13,7 +13,7 @@ locals {
         leasetime = "24h"
         dns = {
           enabled = true
-          servers = ["192.168.20.31"]
+          servers = ["192.168.20.30"]
         }
       }
     }

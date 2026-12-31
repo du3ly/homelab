@@ -1,5 +1,5 @@
 locals {
-  unbound_ip = "192.168.20.31"
+  unbound_ip = "192.168.20.30"
 }
 
 module "instance" {
