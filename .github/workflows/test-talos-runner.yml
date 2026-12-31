@@ -11,10 +11,8 @@ on:
 jobs:
   test-talos-runner:
     runs-on: talos-runner
+    container: node:24-slim
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
       - name: Run Diagnostics
         run: |
           echo "Successfully running on your Talos self-hosted runner!"
