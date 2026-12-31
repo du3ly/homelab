@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - '.github/workflows/test-k3s-runner.yml'
+      - '.github/workflows/test-talos-runner.yml'
 
 jobs:
   test-k3s-runner:
