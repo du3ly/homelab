@@ -65,7 +65,7 @@ resource "null_resource" "unbound_config" {
   provisioner "remote-exec" {
     inline = [
       "unbound-checkconf",
-      "systemctl reload-or-restart unbound",
+      "systemctl restart unbound",
     ]
   }
 }
