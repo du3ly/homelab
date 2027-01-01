@@ -85,6 +85,10 @@ spec:
 
         # Tune command-line parameters for lower memory concurrency
         configs:
+          cm:
+            users.anonymous.enabled: "true"
+          rbac:
+            policy.default: role:readonly
           params:
             controller.status.processors: "5"
             controller.operation.processors: "3"
