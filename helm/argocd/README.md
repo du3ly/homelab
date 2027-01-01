@@ -83,6 +83,11 @@ password:
 ```bash
 kubectl apply -f helm/argocd/app-projects/system.yaml
 kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl label namespace monitoring \
+  pod-security.kubernetes.io/enforce=privileged \
+  pod-security.kubernetes.io/audit=privileged \
+  pod-security.kubernetes.io/warn=privileged \
+  --overwrite
 kubectl create secret generic grafana-admin \
   --namespace monitoring \
   --from-literal=admin-user=admin \
