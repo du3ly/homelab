@@ -15,6 +15,7 @@ spec:
       releaseName: vm
       values: |
         argocdReleaseOverride: victoria-metrics
+        fullnameOverride: vm
 
         vmsingle:
           enabled: true
@@ -45,6 +46,7 @@ spec:
 
         victoria-metrics-operator:
           enabled: true
+          fullnameOverride: vm-operator
           operator:
             resources:
               requests:
@@ -55,6 +57,7 @@ spec:
 
         grafana:
           enabled: true
+          fullnameOverride: grafana
           admin:
             existingSecret: grafana-admin
             userKey: admin-user
@@ -74,6 +77,7 @@ spec:
 
         prometheus-node-exporter:
           enabled: true
+          fullnameOverride: node-exporter
           resources:
             requests:
               cpu: 20m
@@ -83,6 +87,7 @@ spec:
 
         kube-state-metrics:
           enabled: true
+          fullnameOverride: kube-state-metrics
           resources:
             requests:
               cpu: 20m
