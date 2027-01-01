@@ -58,9 +58,11 @@ argocd admin initial-password -n argocd
 
 - **UI (LoadBalancer):** `https://192.168.20.240`
 - **UI (NodePort fallback):** `https://<NODE_IP>:30443`
+- **Anonymous access:** visitors can view Argo CD resources; changes require
+  logging in with the existing admin account.
 - **CLI Login:**
   ```bash
-  argocd login 192.168.20.240
+  argocd login 192.168.20.240 --username admin
   ```
 
 > [!NOTE]
