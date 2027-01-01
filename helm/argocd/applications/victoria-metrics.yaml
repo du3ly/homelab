@@ -12,7 +12,10 @@ spec:
     chart: victoria-metrics-k8s-stack
     targetRevision: 0.102.0
     helm:
+      releaseName: vm
       values: |
+        argocdReleaseOverride: victoria-metrics
+
         vmsingle:
           enabled: true
           spec:
