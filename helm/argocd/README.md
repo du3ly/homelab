@@ -66,3 +66,28 @@ argocd admin initial-password -n argocd
 > [!NOTE]
 > ArgoCD is configured as `type: LoadBalancer` in
 > `helm/argocd/applications/argocd-self-manage.yaml`.
+
+## Cluster Monitoring
+
+The `victoria-metrics` Argo CD application deploys VictoriaMetrics, vmagent,
+node-exporter, kube-state-metrics, and Grafana to the `monitoring` namespace.
+Grafana is available at `https://grafana.home.arpa`; its LoadBalancer address
+is `192.168.20.241`, and VictoriaMetrics remains internal to the cluster.
+The initial VictoriaMetrics data directory and Grafana storage are ephemeral.
+
+Before the root application syncs the new `victoria-metrics` application,
+reapply the AppProject with its updated Helm source allow-list and create
+Grafana's admin secret. Keep the password file private and use a unique
+password:
+
+```bash
+kubectl apply -f helm/argocd/app-projects/system.yaml
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic grafana-admin \
+  --namespace monitoring \
+  --from-literal=admin-user=admin \
+  --from-file=admin-password=/path/to/secure/password-file
+```
+
+Apply the existing Caddy and Unbound Terraform configurations after the
+monitoring application is synced to publish the `grafana.home.arpa` route.

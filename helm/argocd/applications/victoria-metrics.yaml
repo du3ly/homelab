@@ -1,0 +1,98 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: victoria-metrics
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: system
+  source:
+    repoURL: 'https://victoriametrics.github.io/helm-charts'
+    chart: victoria-metrics-k8s-stack
+    targetRevision: 0.102.0
+    helm:
+      values: |
+        vmsingle:
+          enabled: true
+          spec:
+            retentionPeriod: 7d
+            storage: null
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+
+        vmagent:
+          enabled: true
+          rbac:
+            namespaced: false
+          spec:
+            scrapeInterval: 30s
+            externalLabels:
+              cluster: talos-001
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 384Mi
+
+        victoria-metrics-operator:
+          enabled: true
+          operator:
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+
+        grafana:
+          enabled: true
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
+          persistence:
+            enabled: false
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          service:
+            type: LoadBalancer
+            annotations:
+              io.cilium/lb-ipam-ips: "192.168.20.241"
+
+        prometheus-node-exporter:
+          enabled: true
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+
+        kube-state-metrics:
+          enabled: true
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
