@@ -96,3 +96,30 @@ kubectl create secret generic grafana-admin \
 
 Apply the existing Caddy and Unbound Terraform configurations after the
 monitoring application is synced to publish the `grafana.home.arpa` route.
+
+### VictoriaLogs in Grafana
+
+The `victoria-logs` Argo CD application deploys VictoriaLogs with a 7-day
+retention target and a 10 GiB persistent volume. The PVC uses the cluster's
+default StorageClass; if there is no default provisioner, set
+`server.persistentVolume.storageClassName` in the application values before
+syncing. Adjust capacity and retention after measuring log ingestion.
+
+Grafana installs the VictoriaLogs data source plugin and provisions a
+`VictoriaLogs` data source pointing to the in-cluster service. Open
+`https://grafana.home.arpa`, then use **Explore** and select **VictoriaLogs**
+to search logs. Grafana authentication protects the search UI. VictoriaLogs
+itself has no built-in authentication, so its HTTP service stays `ClusterIP`
+and is not directly exposed outside Kubernetes.
+
+The built-in VictoriaLogs UI remains available for in-cluster troubleshooting
+through a port-forward:
+
+```bash
+kubectl -n monitoring port-forward svc/vlogs 9428:9428
+```
+
+Then open `http://localhost:9428/select/vmui/`. Log shippers outside the
+cluster will need a separate, restricted ingestion endpoint when collection
+is configured; do not expose the unauthenticated query API to the LAN or
+Internet.
