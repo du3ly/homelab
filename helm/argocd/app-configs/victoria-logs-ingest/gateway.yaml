@@ -1,0 +1,123 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: victoria-logs-ingest
+  namespace: monitoring
+data:
+  nginx.conf: |
+    pid /tmp/nginx.pid;
+    events {
+      worker_connections 1024;
+    }
+    http {
+      server_tokens off;
+      client_max_body_size 16m;
+
+      server {
+        listen 8443 ssl;
+        ssl_certificate /etc/nginx/tls/tls.crt;
+        ssl_certificate_key /etc/nginx/tls/tls.key;
+
+        location = /insert/native {
+          auth_basic "VictoriaLogs ingestion";
+          auth_basic_user_file /etc/nginx/auth/.htpasswd;
+          proxy_http_version 1.1;
+          proxy_set_header Host $host;
+          proxy_pass http://vlogs.monitoring.svc.cluster.local:9428;
+        }
+
+        location / {
+          return 404;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victoria-logs-ingest
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: victoria-logs-ingest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: victoria-logs-ingest
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: victoria-logs-ingest
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:stable-alpine
+          ports:
+            - name: https
+              containerPort: 8443
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            tcpSocket:
+              port: https
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: https
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: auth
+              mountPath: /etc/nginx/auth
+              readOnly: true
+            - name: tls
+              mountPath: /etc/nginx/tls
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: victoria-logs-ingest
+        - name: auth
+          secret:
+            secretName: vlogs-ingest-auth
+        - name: tls
+          secret:
+            secretName: vlogs-ingest-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victoria-logs-ingest
+  namespace: monitoring
+  annotations:
+    io.cilium/lb-ipam-ips: "192.168.20.242"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: victoria-logs-ingest
+  ports:
+    - name: https
+      port: 443
+      targetPort: https
+      protocol: TCP

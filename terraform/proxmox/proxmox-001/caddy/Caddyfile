@@ -1,5 +1,6 @@
 argocd.home.arpa {
   tls internal
+  log
 
   reverse_proxy https://192.168.20.240:443 {
     transport http {
@@ -10,6 +11,7 @@ argocd.home.arpa {
 
 grafana.home.arpa {
   tls internal
+  log
 
   reverse_proxy http://192.168.20.241:80
 }
