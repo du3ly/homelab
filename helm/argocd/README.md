@@ -101,11 +101,10 @@ monitoring application is synced to publish the `grafana.home.arpa` route.
 
 ### VictoriaLogs in Grafana
 
-The `victoria-logs` Argo CD application deploys VictoriaLogs with a 7-day
-retention target and a 10 GiB persistent volume. The PVC uses the cluster's
-default StorageClass; if there is no default provisioner, set
-`server.persistentVolume.storageClassName` in the application values before
-syncing. Adjust capacity and retention after measuring log ingestion.
+The `victoria-logs` Argo CD application deploys VictoriaLogs with ephemeral
+pod storage and a 7-day retention target. Logs are lost whenever the
+VictoriaLogs pod is recreated, including during upgrades or rescheduling; the
+retention setting does not make this storage durable.
 
 Grafana installs the VictoriaLogs data source plugin and provisions a
 `VictoriaLogs` data source pointing to the in-cluster service. Open
