@@ -3,6 +3,9 @@
 .worktrees/
 ansible/roles-galaxy
 secrets
+.htpasswd
+vlogs-ingest.key
+vlogs-ingest.crt
 packer/downloaded_iso_path/
 *.tfvars
 talos/**/secrets.yaml

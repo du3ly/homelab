@@ -120,7 +120,64 @@ through a port-forward:
 kubectl -n monitoring port-forward svc/vlogs 9428:9428
 ```
 
-Then open `http://localhost:9428/select/vmui/`. Log shippers outside the
-cluster will need a separate, restricted ingestion endpoint when collection
-is configured; do not expose the unauthenticated query API to the LAN or
-Internet.
+Then open `http://localhost:9428/select/vmui/`. The separate
+`victoria-logs-ingest` gateway below is for writes only; do not expose the
+unauthenticated VictoriaLogs query API to the LAN or Internet.
+
+### Proxmox LXC logs
+
+The Caddy and Unbound Terraform stacks install `vlagent` and
+`systemd-journal-upload`. The uploader forwards the host's journal to the
+loopback `vlagent` listener using VictoriaLogs' Journald ingestion protocol;
+`vlagent` buffers up to 500 MB on disk and forwards using the native protocol.
+Caddy access logging is enabled for its configured sites. Unbound DNS query
+logging remains disabled.
+
+This sends **all host journal entries**, not only Caddy and Unbound. Query by
+the `_SYSTEMD_UNIT` stream field to focus on `caddy.service` or
+`unbound.service`. VictoriaLogs also stores the journald timestamp and other
+structured fields.
+
+The LXC configs require the `victoria-logs-ingest` HTTPS gateway at
+`192.168.20.242`. It enforces Basic authentication and forwards only
+`/insert/native` to `http://vlogs.monitoring.svc.cluster.local:9428`; all
+other paths return 404. The VictoriaLogs service itself remains ClusterIP-only.
+
+Create the two Kubernetes secrets before Argo CD syncs the application. Keep
+the password and private key out of the repository:
+
+```bash
+openssl rand -hex 32
+sudo apt-get install apache2-utils
+htpasswd -nm vlogs-lxc > .htpasswd
+openssl req -x509 -newkey rsa:3072 -nodes -days 365 \
+  -keyout vlogs-ingest.key -out vlogs-ingest.crt \
+  -subj "/CN=192.168.20.242" \
+  -addext "subjectAltName=IP:192.168.20.242" \
+  -addext "basicConstraints=critical,CA:TRUE" \
+  -addext "keyUsage=critical,digitalSignature,keyCertSign,keyEncipherment"
+kubectl -n monitoring create secret tls vlogs-ingest-tls \
+  --cert=vlogs-ingest.crt --key=vlogs-ingest.key \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n monitoring create secret generic vlogs-ingest-auth \
+  --from-file=.htpasswd=.htpasswd \
+  --dry-run=client -o yaml | kubectl apply -f -
+```
+
+Use the password printed by `openssl rand -hex 32` when prompted by
+`htpasswd`, and pass the same password to Terraform. The certificate is
+self-signed and includes the gateway IP in its subject alternative names;
+`vlagent` trusts that certificate through `vlogs_ingest_ca_path`.
+
+Once the gateway is configured, apply each Terraform stack with the same
+password and local certificate path:
+
+```text
+vlogs_ingest_password=<gateway password>
+vlogs_ingest_ca_path=<path to the trusted gateway certificate>
+```
+
+Supply the password through a protected Terraform variable file or
+`TF_VAR_vlogs_ingest_password`; never commit it. The gateway uses the fixed
+ingestion URL `https://192.168.20.242/insert/native` and Basic-auth user
+`vlogs-lxc`. `vlagent` runs as its own unprivileged service user.

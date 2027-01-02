@@ -1,0 +1,20 @@
+[Unit]
+Description=VictoriaLogs agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=vlagent
+Group=vlagent
+StateDirectory=vlagent
+ExecStart=/usr/local/bin/vlagent-prod -httpListenAddr=127.0.0.1:9429 -remoteWrite.url=https://192.168.20.242/insert/native -remoteWrite.basicAuth.username=vlogs-lxc -remoteWrite.basicAuth.passwordFile=/etc/vlagent/remote-password.txt -remoteWrite.tlsCAFile=/etc/vlagent/vlogs-ingest-ca.pem -remoteWrite.tmpDataPath=/var/lib/vlagent -remoteWrite.maxDiskUsagePerURL=500MB
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/vlagent
+
+[Install]
+WantedBy=multi-user.target
