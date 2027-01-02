@@ -60,13 +60,6 @@ spec:
           fullnameOverride: grafana
           plugins:
             - victoriametrics-logs-datasource
-          additionalDataSources:
-            - name: VictoriaLogs
-              type: victoriametrics-logs-datasource
-              access: proxy
-              url: http://vlogs.monitoring.svc.cluster.local:9428
-              isDefault: false
-              editable: false
           admin:
             existingSecret: grafana-admin
             userKey: admin-user
@@ -83,6 +76,15 @@ spec:
             type: LoadBalancer
             annotations:
               io.cilium/lb-ipam-ips: "192.168.20.241"
+
+        defaultDatasources:
+          extra:
+            - name: VictoriaLogs
+              type: victoriametrics-logs-datasource
+              access: proxy
+              url: http://vlogs.monitoring.svc.cluster.local:9428
+              isDefault: false
+              editable: false
 
         prometheus-node-exporter:
           enabled: true
