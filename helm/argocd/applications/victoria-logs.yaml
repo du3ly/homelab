@@ -18,8 +18,7 @@ spec:
           fullnameOverride: vlogs
           retentionPeriod: 7d
           persistentVolume:
-            enabled: true
-            size: 10Gi
+            enabled: false
           service:
             type: ClusterIP
           resources:
